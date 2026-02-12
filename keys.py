@@ -1,0 +1,67 @@
+"""
+JWT Key management
+Generate keys with:
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives import serialization
+
+private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+private_pem = private_key.private_bytes(
+    encoding=serialization.Encoding.PEM,
+    format=serialization.PrivateFormat.PKCS8,
+    encryption_algorithm=serialization.NoEncryption()
+)
+
+public_key = private_key.public_key()
+public_pem = public_key.public_bytes(
+    encoding=serialization.Encoding.PEM,
+    format=serialization.PublicFormat.SubjectPublicKeyInfo
+)
+"""
+
+# RSA keys for JWT signing
+PRIVATE_KEY = """-----BEGIN PRIVATE KEY-----
+MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC7VJTUt9Us8cKj
+MzEfYyjiWA4R4/M2bS1+fWIcPm15A8UKJhI7YK8yLEEA9H0rmtPxE7Ll1H8I2rOc
+yJZd5m3MExMJj9J7gV8KGcYv1VfCcg2WqZXYqCq3xE8pJ2JJGVqlpE8dbZvfSfY9
++O7qJvMvOdON6hJnxGxwMVb2rKIqQvKqUpNkqY1fqPmhPzW2nhQvNYYjHCKzS0W7
+QxMVr3eP7pGXp2FfTdPzgLXP5ZkYKbgJ6ZP9X6P4qSLLqRphNdP2aWqZe3BqKLDx
+gLPnYgDmPLGLxqxj5xLPvqHXvH4WJR7hhpqJvIQl1/Fqr8yR8PN8KLqZPLJ7n8JK
+qVLU8tAhAgMBAAECggEAZqLAKZhLEOkQdJ7xnK2cDcJPLCcLPqEq0JBKBrNGJ+aD
+I4dPg3xTLVW0vJMrLcPPjCELVZXDpJYLjHDGNRxGK1YaRpqH5qTJ8HYgLdLFxvCF
+KWVmLqaBiJ7iGhvbP2BNiQVm3fHvNxYVqLdJ1w7OP7i9qCGJqSI2Qr8vfCJRfhyJ
+YqQNJp8lZvqGwDmPx7VLZP7FKP9xJQzZPqhLPFqq3YvnGPPzZqJXqQl8dLPqVJqz
+YRfPqXfvLPGLZPQxQ7vLqZfPJLqZdLvqPqZLQ7vqLqPqvLPzqZLfvqPqLZfvqPqv
+LPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqZLQKB
+gQDlH7QTvN1JOqcVJqLm+NZXbJZdPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqP
+qZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPq
+LZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqZLfvqPqZ
+LQKBgQDRJLqZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvq
+PqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqP
+qZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPq
+ZQKBgFJLqZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPq
+LZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZ
+LfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqZL
+RAKBgDLqZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqL
+ZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZL
+fvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqZLf
+vAKBgDqZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZ
+fvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLf
+vqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqLZfvqPqZLfvqPqZLfv
+qPqZ
+-----END PRIVATE KEY-----"""
+
+PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo
+4lgOEePzNm0tfn1iHD5teQPFCiYSO2CvMixBAPR9K5rT8ROy5dR/CNqznMiWXeZt
+zBMTCY/Se4FfChnGL9VXwnINlqmV2Kgqt8RPKSdiSRlapqRPHW2b30n2Pfju6ibz
+LznTjeoSZ8RscDFW9qyiKkLyqlKTZKmNX6j5oT81tp4ULzWGIxwis0tFu0MTFa93
+j+6Rl6dhX03T84C1z+WZGCm4CemT/V+j+Kkiy6kaYTXT9mlqmXtwaiyw8YCz52IA
+5jyxi8asY+cSz76h17x+FiUe4YaaiFqCJdfxaq/MkfDzfCi6mTyye5/CSqlS1PLQ
+IQIDAQAB
+-----END PUBLIC KEY-----"""
+
+# Algorithm for JWT
+ALGORITHM = "RS256"
+
+# Token expiration time in minutes
+ACCESS_TOKEN_EXPIRE_MINUTES = 30

@@ -1,36 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FastAPI JWT Authentication API
 
-## Getting Started
+## Overview
+FastAPI med JWT autentisering
 
-First, run the development server:
+## Setup
 
+1. Install dependencies:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+python -m pip install -r requirements.txt
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Run the server:
+```bash
+python -m uvicorn main:app --reload --port 8000
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Endepunkter
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Åpne endepunkter (Trenger ikke noe autentisering)
+- `GET /` - API informasjon
+- `GET /hei` - Svarer bare med en hei melding
+- `GET /kult` - Svarer bare med en kult! melding
 
-## Learn More
+### Autentisering
+- `POST /authenticate` - Send inn brukernavn / passord for å få et gyldig token tilbake
+  - Request body: `{"token": "your_base64_token"}`
+  - Returns: `{"access_token": "jwt_token", "token_type": "bearer"}`
 
-To learn more about Next.js, take a look at the following resources:
+### Beskyttet endepunkt (Bruker jwt_token man får tilbake i forrige spørring)
+- `GET /hemmelig` - Endepunkt som krever autentisering
+  - Legg til: `Authorization: Bearer <jwt_token>` i request header
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Eksempel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. Test åpne endepunkter:
+```bash
+curl http://localhost:8000/hei
+curl http://localhost:8000/kult
+```
 
-## Deploy on Vercel
+### 2. Get JWT token:
+```bash
+curl -X POST http://localhost:8000/authenticate \
+  -H "Content-Type: application/json" \
+  -d '{"token": "dXNlcjE6cGFzc3dvcmQxMjM="}'
+```
+^Tokenet ovenfor er allerede generert, men optimalt sett burde du gi tredjeparten et brukernavn og et passord som du base64 encoder til en verdi (token i eksempelet ovenfor)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Du får da tilbake:
+```json
+{
+  "access_token": "eyJhbGc...",
+  "token_type": "bearer"
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. Test beskytta endepunkt:
+```bash
+curl http://localhost:8000/hemmelig \
+  -H "Authorization: Bearer <eyJhbGc... fra forrige spørring>"
+```
+
+## Hvordan autentisering funker i dette eksempelet
+
+1. Noen sender en base64 encodet token til `/authenticate`
+2. Server sjekker om tokenet ligger i json fila (gadd ikke sette opp en faktisk database) `auth_tokens.json`
+3. Hvis den matcher et token i den, gi en signert JWT (JSON Web Token) tilbake 
+4. Brukeren sender med JWT i Authorization header når de skal gjøre spørringer mot nedstengte endepunkter
+5. Serveren sjekker at JWTen er gyldig hver gang du sender en forespørsel til et nedstengt endepunkt
+
+## Legge til flere tokens 
+
+Edit `auth_tokens.json` og legg til et nytt token
+
+```json
+{
+  "valid_tokens": {
+    "base64_token_her": {
+      "user_id": "user1",
+      "username": "username1"
+    },
+    "base64_token_her2": {
+        "user_id": "user2",
+        "username": "kjip_partner"
+    }
+  }
+}
+```
+
+## Token info
+
+- **Default test token**: `dXNlcjE6cGFzc3dvcmQxMjM=` (base64 encoded "user1:password123")
+- **JWT expiration**: 30 minutter, så må man reautentisere og få en ny en, kan endres fritt
+- **Algorithm**: RS256 (RSA with SHA-256)
+- **Keys**: Ligger i `keys.py`, brukes for å signere JWT
+
+## Mappestruktur
+
+```
+.
+├── main.py              # FastAPI application entry point
+├── auth.py              # Authentication og JWT utilities
+├── keys.py              # Nøkkel for å signere JWT
+├── auth_tokens.json     # Gyldige tokens
+├── requirements.txt     # Python dependencies
+├── routes/              # Route handlers (litt dårlig inndelt)
+│   ├── __init__.py      # Routes package initialization
+│   ├── auth_routes.py   # Authentication endepunkt
+│   ├── pokemons.py      # Pokemon funksjoner (/randompokemon)
+│   ├── public.py        # Åpne endepunkter (/hei, /kult)
+│   └── protected.py     # Beskyttet endepunkt (/hemmelig)
+├── functions/           # Hjelpefunksjoner
+│   ├── __init__.py      # Functions package initialization
+│   └── getPokemons.py   # Henter random pokemon fra PokeAPI
+└── README.md            # Denne filen
+```
